@@ -1,0 +1,44 @@
+UTC start: 2026-12-12T11:02:20.406035+00:00
+Command: python .agents/verify_canary_mutation.py
+Exit code: 0
+
+INTENTIONAL isolated mutation: recompute cohort each turn. Source files are unchanged.
+FF.                                                                      [100%]
+================================== FAILURES ===================================
+______ test_existing_stable_stays_stable_through_five_25_50_percent_ramp ______
+
+    def test_existing_stable_stays_stable_through_five_25_50_percent_ramp():
+        router = StickyRouter()
+        session = session_in_bucket(router, 5, 25)
+        router.set_percent(5)
+        assert router.assign(session) == "stable"
+        for percent in (25, 50):
+            router.set_percent(percent)
+>           assert router.assign(session) == "stable"
+E           AssertionError: assert 'canary' == 'stable'
+E             
+E             - stable
+E             + canary
+
+tests\test_my_canary.py:17: AssertionError
+____________ test_abort_drains_sorted_and_preserves_open_sessions _____________
+
+    def test_abort_drains_sorted_and_preserves_open_sessions():
+        router = StickyRouter()
+        router.set_percent(100)
+        for session in ("z-ticket", "a-ticket"):
+            assert router.assign(session) == "canary"
+        assert router.abort() == ["a-ticket", "z-ticket"]
+        assert router.aborted and router.canary_percent == 0
+>       assert router.assign("a-ticket") == "canary"
+E       AssertionError: assert 'stable' == 'canary'
+E         
+E         - canary
+E         + stable
+
+tests\test_my_canary.py:30: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_my_canary.py::test_existing_stable_stays_stable_through_five_25_50_percent_ramp
+FAILED tests/test_my_canary.py::test_abort_drains_sorted_and_preserves_open_sessions
+2 failed, 1 passed in 0.07s
+Mutation correctly rejected. This expected failure is not a failure of the real implementation.

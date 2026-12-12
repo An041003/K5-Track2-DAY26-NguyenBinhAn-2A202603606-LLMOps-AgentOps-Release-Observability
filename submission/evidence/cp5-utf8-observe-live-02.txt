@@ -1,0 +1,7 @@
+UTC start: 2026-12-12T11:01:10.840885+00:00
+Command: python src/run.py eval --label production --out submission/reports/eval-v5-after-override-live-02.json
+Exit code: 0
+
+v3-hotfix-utf8.yaml [sha256:3f9aee230e440f3b] dataset ds-1d33811d10
+  n=20 (chấm 20, coverage 100.0%) | score 0.0% [cat 0.0%, pri 0.0%, esc 0.0%] | json_valid 0.0% | tool_err 0.0% | p95 980 ms | cost/item $0.000070
+  report: submission\reports\eval-v5-after-override-live-02.json

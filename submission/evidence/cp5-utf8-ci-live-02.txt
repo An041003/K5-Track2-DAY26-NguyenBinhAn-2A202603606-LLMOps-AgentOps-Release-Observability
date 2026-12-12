@@ -1,0 +1,17 @@
+UTC start: 2026-12-12T10:59:34.540899+00:00
+Command: python src/run.py ci --candidate release/bundles/v3-hotfix-utf8.yaml
+Exit code: 1
+
+baseline  v4 sha256:8e381a270299917b
+  n=20 (chấm 20, coverage 100.0%) | score 93.3% [cat 100.0%, pri 90.0%, esc 90.0%] | json_valid 100.0% | tool_err 0.0% | p95 1106 ms | cost/item $0.000083
+candidate v3-hotfix-utf8.yaml sha256:3f9aee230e440f3b
+  n=20 (chấm 20, coverage 100.0%) | score 0.0% [cat 0.0%, pri 0.0%, esc 0.0%] | json_valid 0.0% | tool_err 0.0% | p95 980 ms | cost/item $0.000070
+
+GATE (gate-v1): FAIL
+  [X  ] json_valid_rate          0.0000 >= 0.95
+  [OK ] tool_error_rate          0.0000 <= 0.05
+  [X  ] score_drop               0.9333 <= 0.02
+  [OK ] p95_latency_ratio        0.8861 <= 1.3
+  [OK ] cost_ratio               0.8434 <= 2.0
+  - json_valid_rate: 0.0 violates >= 0.95
+  - score_drop: 0.933333 violates <= 0.02

@@ -1,0 +1,2 @@
+Elapsed subprocess and log capture: 2.083064 seconds
+Includes interpreter startup and Langfuse label mirroring; not a redeployment benchmark.

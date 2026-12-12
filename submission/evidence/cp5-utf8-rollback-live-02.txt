@@ -1,0 +1,5 @@
+UTC start: 2026-12-12T11:01:14.853741+00:00
+Command: python src/run.py rollback --to-version 4 --reason LAB SIMULATION: restore UTF-8 stable bundle after max_tokens=40 truncation --ticket INC-D26-UTF8-02
+Exit code: 0
+
+Đã rollback: production -> v4 (release rel-d6b5270d39)
