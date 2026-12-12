@@ -1,0 +1,7 @@
+UTC start: 2026-12-12T09:06:20.362361+00:00
+Command: python src/run.py gate --baseline submission/reports/eval-v1-baseline-offline.json --candidate submission/reports/eval-v1-limit10-offline.json --out submission/reports/gate-limit10-offline.json
+Exit code: 2
+
+
+GATE (gate-v1): INCONCLUSIVE
+  - candidate: n=10 < 15

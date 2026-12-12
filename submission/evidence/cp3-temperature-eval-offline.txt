@@ -1,0 +1,8 @@
+UTC start: 2026-12-12T09:06:20.122633+00:00
+Command: python src/run.py eval --bundle scratch/v1-temp.yaml --out submission/reports/eval-temperature-offline.json --no-trace
+Exit code: 0
+
+v1-temp.yaml [sha256:1d133cb06a51e266] dataset ds-1d33811d10
+  n=20 (chấm 20, coverage 100.0%) | score 63.3% [cat 85.0%, pri 50.0%, esc 55.0%] | json_valid 100.0% | tool_err 0.0% | p95 1057 ms | cost/item $0.000064
+  report: submission\reports\eval-temperature-offline.json
+  (không gửi trace lên Langfuse)

@@ -1,0 +1,2 @@
+Elapsed subprocess and log capture: 0.277861 seconds
+Includes interpreter startup; not a network deployment benchmark.

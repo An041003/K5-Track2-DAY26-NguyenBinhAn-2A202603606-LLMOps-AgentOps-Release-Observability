@@ -1,0 +1,8 @@
+UTC start: 2026-12-12T09:08:21.667919+00:00
+Command: python src/run.py eval --label production --out submission/reports/eval-v3-after-override-offline.json --no-trace
+Exit code: 0
+
+v3-hotfix.yaml [sha256:36f74eee7db50f9e] dataset ds-1d33811d10
+  n=20 (chấm 20, coverage 100.0%) | score 0.0% [cat 0.0%, pri 0.0%, esc 0.0%] | json_valid 0.0% | tool_err 0.0% | p95 980 ms | cost/item $0.000070
+  report: submission\reports\eval-v3-after-override-offline.json
+  (không gửi trace lên Langfuse)

@@ -1,0 +1,8 @@
+UTC start: 2026-12-12T09:06:21.629450+00:00
+Command: python src/run.py eval --label production --out submission/reports/eval-v2-production-offline.json --no-trace
+Exit code: 0
+
+v2.yaml [sha256:46305ba1105c65db] dataset ds-1d33811d10
+  n=20 (chấm 20, coverage 100.0%) | score 93.3% [cat 100.0%, pri 90.0%, esc 90.0%] | json_valid 100.0% | tool_err 0.0% | p95 1106 ms | cost/item $0.000083
+  report: submission\reports\eval-v2-production-offline.json
+  (không gửi trace lên Langfuse)
