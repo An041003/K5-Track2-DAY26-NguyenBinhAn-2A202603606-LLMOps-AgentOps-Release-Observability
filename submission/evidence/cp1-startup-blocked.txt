@@ -1,0 +1,5 @@
+UTC start: 2026-12-12T09:08:23.242665+00:00
+Command: python src/part1_adk_tracing.py
+Exit code: 1
+
+Thiếu biến môi trường: LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY -> điền vào D:\Projects\AITC\K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability\.env

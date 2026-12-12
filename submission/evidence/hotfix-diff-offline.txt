@@ -1,0 +1,9 @@
+UTC start: 2026-12-12T09:07:39.676274+00:00
+Command: python src/run.py diff --a release/bundles/v2.yaml --b release/bundles/v3-hotfix.yaml
+Exit code: 0
+
+v2.yaml sha256:46305ba1105c65db  vs  v3-hotfix.yaml sha256:36f74eee7db50f9e
+Trường pinned khác nhau: ['params']
+  params:
+    - {"temperature": 0.2, "max_tokens": 256}
+    + {"temperature": 0.2, "max_tokens": 40}

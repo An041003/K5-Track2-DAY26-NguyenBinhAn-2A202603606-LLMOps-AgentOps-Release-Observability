@@ -1,0 +1,12 @@
+UTC start: 2026-12-12T09:06:20.692844+00:00
+Command: python src/run.py gate --baseline submission/reports/eval-v1-baseline-offline.json --candidate submission/reports/eval-temperature-offline.json --out submission/reports/gate-temperature-offline.json
+Exit code: 1
+
+
+GATE (gate-v1): FAIL
+  [OK ] json_valid_rate          1.0000 >= 0.95
+  [OK ] tool_error_rate          0.0000 <= 0.05
+  [X  ] score_drop               0.1333 <= 0.02
+  [OK ] p95_latency_ratio        1.0000 <= 1.3
+  [OK ] cost_ratio               1.0000 <= 2.0
+  - score_drop: 0.13333399999999995 violates <= 0.02

@@ -46,6 +46,20 @@
       "to": 2,
       "at": "2026-12-12T09:06:21+00:00",
       "reason": "PASS rel-481ee12385"
+    },
+    {
+      "label": "production",
+      "from": 2,
+      "to": 3,
+      "at": "2026-12-12T09:08:21+00:00",
+      "reason": "emergency-promotion-v1: LAB SIMULATION: controlled forced promotion to observe regression, followed by immediate rollback (INC-D26-2A202603606-01)"
+    },
+    {
+      "label": "production",
+      "from": 3,
+      "to": 2,
+      "at": "2026-12-12T09:08:22+00:00",
+      "reason": "rollback: LAB SIMULATION: truncated JSON at max_tokens=40; restore verified v2 max_tokens=256 (INC-D26-2A202603606-01)"
     }
   ]
 }

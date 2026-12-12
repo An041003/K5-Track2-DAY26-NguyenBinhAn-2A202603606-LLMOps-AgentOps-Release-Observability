@@ -1,0 +1,9 @@
+UTC start: 2026-12-12T09:13:32.545444+00:00
+Command: python .agents/verify_artifacts.py
+Exit code: 0
+
+Recomputed evaluation reports match: 14
+Registered immutable bundle digests match: 3
+Audit decisions, evidence files and final production v2 agree: 5/5
+Hotfix matches make_fault(v2, student_id); no hand edits.
+Protected instructor file hashes unchanged: 29

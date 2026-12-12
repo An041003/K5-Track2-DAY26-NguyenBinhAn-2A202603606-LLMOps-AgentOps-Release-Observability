@@ -1,0 +1,8 @@
+UTC start: 2026-12-12T09:06:19.846325+00:00
+Command: python src/run.py eval --bundle release/bundles/v1.yaml --limit 10 --out submission/reports/eval-v1-limit10-offline.json --no-trace
+Exit code: 0
+
+v1.yaml [sha256:417e8368e80dc27a] dataset ds-1d33811d10
+  n=10 (chấm 10, coverage 100.0%) | score 70.0% [cat 100.0%, pri 40.0%, esc 70.0%] | json_valid 100.0% | tool_err 0.0% | p95 1088 ms | cost/item $0.000064
+  report: submission\reports\eval-v1-limit10-offline.json
+  (không gửi trace lên Langfuse)
