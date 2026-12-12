@@ -1,146 +1,196 @@
 # Báo cáo cá nhân · Day26 — NguyenBinhAn-2A202603606
 
-> **Chưa đủ điều kiện nộp:** chức năng CP2–CP5, B1/B2 và Actions xanh/đỏ đã được chạy thật; CP1 và evidence Langfuse còn thiếu vì chưa có project/key. Tất cả report eval hiện ghi `traced=false`, `trace_id=null`; không coi chúng là evidence có trace. Không có trace ID, audit hoặc ảnh Langfuse được dựng giả.
+> **Gói nộp đã công khai trên main.** CP0–CP5, B1/B2 đã chạy với log/evidence thật: 4 trace ADK, 330 trace eval được đối chiếu server, 31 report eval khớp và 51 tests PASS. PR #3 xanh đã merge; PR #4 cho đúng hotfix UTF-8 có workflow đỏ thật và không merge. Production cuối là registry v4 (thiết kế v2 đã sửa UTF-8). Chưa xác nhận nộp LMS và không tự nhận điểm chính thức.
 
-| Hạng mục | Trạng thái đã kiểm chứng | Còn thiếu |
-|---|---|---|
-| CP0 | Python, MSSV, pytest; Gemini API xác thực | Langfuse project/key |
-| CP1 | TODO và SDK/Workflow constructor đã kiểm tra | Chạy live, 4 trace/ảnh |
-| CP2 | Digest, registry, baseline 20 ticket | Baseline có trace, 2 trace lỗi |
-| CP3 | INCONCLUSIVE và FAIL đúng policy | Các lượt eval có trace |
-| CP4 | PAUSED/PROMOTED; Actions dispatch xanh; PR #1 merged | Trace v1/v2, PR check tự động; phát hành bản UTF-8 |
-| CP5 | BLOCKED/override/rollback; production cuối v2; PR #2 không merge; Actions đỏ | Hai trace biểu hiện lỗi, PR check tự động |
-| B1 | Canary và 3 test; mutation bắt lỗi | Học viên đọc/giải thích test |
-| B2 | PSI 0.6219; peak eval cùng v2 | Eval peak có trace |
-| Kiểm thử/nộp | 51 tests pass; 14 report khớp; artifact đã push main | Tự đánh giá của học viên, evidence còn thiếu, tự nộp LMS |
+## 1. Thông tin, nguồn số liệu và trạng thái nộp
 
-## 1. Thông tin
-
-- Nguyễn Bình An; MSSV `2A202603606`, trùng student.yaml. Email: chưa cung cấp.
-- [Repository Public](https://github.com/An041003/K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability).
-- Commit code/evidence đã push và xác minh trước khi cập nhật báo cáo: [`d7938c28f2ae5a69a28478450a3007dea7df7f8d`](https://github.com/An041003/K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability/commit/d7938c28f2ae5a69a28478450a3007dea7df7f8d).
+- Học viên: Nguyễn Bình An; MSSV `2A202603606`, cố định trong student.yaml. Email chưa cung cấp, không tự điền thông tin cá nhân.
+- [Repository Public](https://github.com/An041003/K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability), nhánh mặc định `main`. Gói nộp cần thiết được học viên cho phép công khai; dump API thô, .env và profile browser giữ local.
+- Commit code/evidence đã push và xác minh trên main: [ed2101c7431c0a621a7d1e7a8874032a01ee71ef](https://github.com/An041003/K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability/commit/ed2101c7431c0a621a7d1e7a8874032a01ee71ef). Báo cáo này được cập nhật trong commit riêng sau đó.
 - Windows, Python 3.12.10; google-adk 2.16.1, Langfuse 4.18.0, OpenInference Google ADK 1.1.12, pytest 9.2.0.
-- Main dataset `ds-1d33811d10`, peak eval `ds-06dc52f619`, mỗi eval lấy 20 ticket theo MSSV.
-- MSSV cố định cho phép chọn lại cùng ticket/hotfix. Mock deterministic giúp so bundle trên cùng seed và coach tái lập report. Cost/latency là mô phỏng của lab, không phải benchmark Gemini.
-- Codex thực hiện cài đặt, CLI/CI và hỗ trợ thiết kế, phân tích, báo cáo theo yêu cầu; không gán trải nghiệm hay lựa chọn cá nhân chưa được học viên xác nhận.
+- Main dataset `ds-1d33811d10`, peak eval `ds-06dc52f619`; mỗi eval đầy đủ dùng 20 ticket theo MSSV. Chi phí/latency trong bảng là **mô phỏng của mock LLM đề bài**, không phải đo latency Gemini. Thời gian span UI là thời gian thực chạy mô phỏng, khác p95 mô phỏng trong report.
+- MSSV cố định chọn lại cùng ticket/hotfix; random seed theo ticket giúp coach đối chiếu cùng bundle. Codex hỗ trợ thao tác và phân tích; không gán cho học viên trải nghiệm hay tự đánh giá cá nhân chưa xác nhận.
 
-## 2. CP0–CP1 — Cấu hình và ADK
+| Checkpoint | Kết quả thực tế local | Artifact chính |
+|---|---|---|
+| CP0 | Python/MSSV, cả Langfuse và Gemini xác thực; dependencies hợp lệ | service-check-live-02.txt; pytest-full-live-02.txt |
+| CP1 | Đủ 4 trace thật; tool/tag/metadata/state/token/score đúng; đã chụp UI | bảng trace và ảnh ở mục 3 |
+| CP2 | Digest, baseline n20 có trace; field priority yếu nhất; 2 trace lỗi; bất biến version bị CLI chặn | baseline report; ảnh filter/version và T003/T007 |
+| CP3 | INCONCLUSIVE với n10, FAIL với temperature1.0, đủ 5 check | gate-*-traced-01.json/txt |
+| CP4 | PR3 xanh đã merge; CI local PASS; PAUSED rồi PROMOTED có trace; candidate UTF-8 được cấp registry v4 | `rel-bf9dc228fc`, `rel-19e30ba38c` |
+| CP5 | PR4 có workflow đỏ thật, không merge; CI local FAIL; BLOCKED, override, quan sát lỗi rồi rollback về v4, tất cả eval có trace | `rel-a0a80872d5`, `rel-b676518177`, `rel-d6b5270d39` |
+| B1 | 3 test riêng; router gán lại cohort bị 2 test phát hiện | b1-mutation-live-02.txt; test_my_canary.py |
+| B2 | PSI 0.6219→drift; eval peak cùng stable UTF-8 có trace | b2-utf8-drift-live-02.txt; eval-v4-utf8-peak-live-02.json |
+| Kiểm thử | 51 passed; 31 report khớp; 5 digest khớp; 29 file cấm sửa giữ nguyên | artifact-verification-full-live-02.txt; pytest-full-live-02.txt |
 
-Đã tạo venv, cài requirements; pip check không báo dependency hỏng. Test starter ban đầu có 9 lỗi TODO; sau tích hợp, **51 passed** ([log](../../submission/evidence/pytest-final.txt)). Gemini key xác thực thành công với API model `models/gemini-3.5-flash` ([log dịch vụ](../../submission/evidence/service-check.txt)); chưa gọi generation CP1.
+GitHub đã hoàn tất phần kỹ thuật: PR #3 merge; PR #4 chứng minh gate chặn hotfix UTF-8; gói report/registry/audit/ảnh đã có trên main. Các check dẫn dưới đây dùng workflow_dispatch; chưa quan sát được run pull_request tự động. Phần còn lại là học viên đọc/giải thích bài và tự nộp link LMS.
 
-TODO 2–7 đã tích hợp tại đúng dòng được phép; đã kiểm tra import SDK và tạo Workflow `START → researcher → writer`. CP1 thực tế dừng vì thiếu `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` ([log](../../submission/evidence/cp1-startup-blocked.txt)). Đây là thiếu cấu hình, không phải lỗi quota 429/503 đã quan sát.
+## 2. Quy tắc bất biến và số version sau các lần thử
 
-Còn thiếu bốn trace/ảnh: Example 1 có tool say_hello; `hello-agent-request` có tags google-adk/cookbook và metadata example=named-trace; `research-pipeline` có hai agent/token; `adk-request` có score user-feedback=1. Chưa có trace ID nào để điền.
+Không sửa v1, không sửa bundle đã đăng ký, không reset registry để xóa lần thử lỗi. Bản v2 đầu có lỗi mất dấu khi Codex ghi qua pipe PowerShell; mock vẫn nhận rule marker, nhưng prompt không phù hợp để coi là bản hoàn thiện cho LLM thật. Đã tạo **bundle UTF-8 mới**, giữ nguyên v2 cũ và lịch sử. Vì registry đã có 1–3, stable mới là **registry v4** và hotfix mới là **registry v5**.
 
-Theo cookbook, runner.run() chạy agent trên worker thread, khiến OTel context từ propagate_attributes không đi tới ADK spans; run_async() giữ execution trong async context hiện tại. Chưa có trace riêng để đối chiếu trực quan.
-
-## 3. CP2 — Digest và baseline
-
-V1 có digest `sha256:417e8368e80dc27a` ([registry CLI](../../release/registry.json), [log init](../../submission/evidence/cp2-init.txt)). Digest chỉ dùng các trường có mặt trong model/params/prompt/tools, chuẩn hóa JSON với key sắp xếp cả cấu trúc lồng nhau rồi băm UTF-8. Name/description/commit_message không quyết định hành vi nên không nằm trong digest.
-
-| Metric | v1 baseline | v2 production |
-|---|---:|---:|
-| n / coverage | 20 / 1.0 | 20 / 1.0 |
-| score | 0.766667 | 0.933333 |
-| category accuracy | 1.00 | 1.00 |
-| priority accuracy | 0.55 | 0.90 |
-| escalate accuracy | 0.75 | 0.90 |
-| JSON valid | 1.00 | 1.00 |
-| tool error | 0.00 | 0.00 |
-| p95 mô phỏng | 1057.2 ms | 1106.4 ms |
-| cost/item mô phỏng | 0.000064 USD | 0.000083 USD |
-
-[Report v1](../../submission/reports/eval-v1-baseline-offline.json), [report v2](../../submission/reports/eval-v2-production-offline.json). Priority yếu nhất, sai 9/20 ticket: T003 (VIP giao trễ) gold P1 nhưng v1 trả P3; T007 (hàng hỏng 11.500.000 đồng) gold P1 nhưng v1 trả P2. Trace ID đều null, chưa đáp ứng hai trace minh họa.
-
-Đã kiểm chứng bất biến trong bản sao cô lập: đổi temperature v1 0.2→0.3 rồi eval production, CLI từ chối digest `sha256:f749318531a3be89` khác digest đã đăng ký. Khôi phục bản sao; v1 của checkout nộp giữ nguyên hash. Version phải bất biến để rollback về đúng hành vi; thay đổi cần bundle mới, không sửa ngược version cũ.
-
-## 4. CP3 — Eval gate
-
-- [Limit 10](../../submission/reports/eval-v1-limit10-offline.json) so với baseline đủ mẫu: INCONCLUSIVE, exit 2, vì n=10<15 ([log](../../submission/evidence/gate-inconclusive-offline.txt)).
-- [Scratch temperature](../../scratch/v1-temp.yaml) đổi 0.2→1.0: score 0.633333, JSON 1, tool error 0, p95/cost ratio 1. Gate FAIL, exit 1: score_drop=0.133334>0.02 ([report](../../submission/reports/eval-temperature-offline.json), [log](../../submission/evidence/gate-temperature-offline.txt)).
-
-INCONCLUSIVE là thiếu căn cứ, FAIL là đủ căn cứ và có vi phạm; cả hai đều không được coi là PASS. Score drop tương đối bắt giảm chất lượng dù JSON/tool vẫn đạt ngưỡng tuyệt đối. Gate kiểm bằng chứng ở cả baseline/candidate rồi tính đủ năm check, không dừng tại lỗi chất lượng đầu tiên.
-
-## 5. CP4 — Candidate và phát hành
-
-V1 chỉ nêu P1/P2/P3 mà chưa định nghĩa. Codex đề xuất và triển khai hướng bổ sung priority + escalate theo yêu cầu tiếp tục hoàn thiện; giữ logix-mini, temperature 0.2, max_tokens 256, lookup_order(order_id), output JSON. P1 cho sự cố cần xử lý ngay với VIP/nguy cơ truyền thông/hàng giá trị cao bị hỏng; P2 cho sự cố vận hành chưa thuộc P1; P3 cho câu hỏi chung. Escalate theo tín hiệu VIP/nguy cơ truyền thông/hàng hỏng giá trị cao. Đây là đề xuất lab từ ticket/gold đã quan sát, không phải policy doanh nghiệp đã xác nhận.
-
-V2 đã đăng ký có digest `sha256:46305ba1105c65db`. Score tăng 16.6666 điểm %, priority +35 điểm %, escalate +15 điểm %. P95 +49.2 ms, khoảng 4.65%; cost/item +0.000019 USD, 29.69%. Ratio 1.0465≤1.3 và 1.296875≤2.0; không hạ policy để đạt PASS.
-
-- [PR #1](https://github.com/An041003/K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability/pull/1) đã merge sau khi người dùng cho phép, merge SHA `a970c70ac127b47809d0973d06816c0d083e08c7`.
-- [Actions xanh thật](https://github.com/An041003/K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability/actions/runs/48955544203): workflow gốc, event **workflow_dispatch**, commit `b7afa32d96199cd19cbd1b88778575a9be825661`; pytest/gate PASS. Sự kiện PR không tự sinh check trong lần thử; tab Checks chưa có run. Không coi manual dispatch là pull_request check tự động hoặc branch protection đã bật.
-- [Ảnh Actions](../../submission/evidence/actions-v2-green.png), [ảnh PR sau merge](../../submission/evidence/pr-v2-merged.png), [metadata/log gốc](../../submission/evidence/actions-v2-green.json).
-- PAUSED `rel-e476c5afc5`: timeout 0.3 làm coverage 14/20=0.7<0.9 ở cả baseline/candidate, production giữ v1 ([log](../../submission/evidence/cp4-paused-offline.txt)).
-- PROMOTED `rel-481ee12385`: coverage 1, gate PASS, production sang v2 ([log](../../submission/evidence/cp4-promoted-offline.txt)). Hai lượt đều offline; còn thiếu trace so v1/v2 trên cùng ticket.
-
-**Lỗi encoding khi thao tác:** Codex đã ghi luật mới qua pipe PowerShell khiến dấu tiếng Việt trong v2 biến thành `?`. Mock vẫn nhận được rule marker và cho metric trên; điều này không chứng minh prompt phù hợp LLM thật. Đây là lỗi thao tác, không phải lựa chọn của học viên. Vì v2 đã đăng ký, không sửa file/registry để xóa dấu vết. Bundle mới `v2-utf8.yaml` được tạo từ v1 bằng script UTF-8 đúng câu chữ dự định, digest `sha256:8e381a270299917b`. Gate so với production v2 PASS, mọi metric bằng v2, p95/cost ratio 1.0. Bản sửa chưa đăng ký/promote trong audit này; cần phát hành như version mới khi tiếp tục với Langfuse. Production vẫn là registry version 2.
-
-Bundle UTF-8 mới đã được push tại [PR #3](https://github.com/An041003/K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability/pull/3); PR đang mở, chưa merge/promote. Không thay bundle đã đăng ký để làm lại lịch sử.
-
-## 6. CP5 — Báo cáo sự cố mô phỏng
-
-Mã `INC-D26-2A202603606-01` là ticket **diễn tập lab**, không phải sự cố sản xuất thật.
-
-| UTC ngày 12/12/2026 | Sự kiện | Release ID | Production sau xử lý |
+| Registry version | Bundle thật | Digest | Langfuse Prompt version |
 |---|---|---|---|
-| 09:06:21 | PAUSED | rel-e476c5afc5 | v1 |
-| 09:06:21 | PROMOTED | rel-481ee12385 | v2 |
-| 09:07:40 | BLOCKED | rel-4eb7b67266 | v2 |
-| 09:08:21 | OVERRIDE-PROMOTED | rel-1c74f65411 | v3 |
-| 09:08:22 | ROLLED-BACK | rel-a9341824d9 | v2 |
+| 1 | `release/bundles/v1.yaml` | `sha256:417e8368e80dc27a` | không mirror ở lượt cũ |
+| 2 | `release/bundles/v2.yaml` | `sha256:46305ba1105c65db` | không mirror ở lượt cũ |
+| 3 | `release/bundles/v3-hotfix.yaml` | `sha256:36f74eee7db50f9e` | không mirror ở lượt cũ |
+| 4 | `release/bundles/v2-utf8.yaml` | `sha256:8e381a270299917b` | 1 |
+| 5 | `release/bundles/v3-hotfix-utf8.yaml` | `sha256:3f9aee230e440f3b` | 2 |
 
-Giờ Việt Nam=UTC+7. [Audit append-only gốc](../../release/audit_log.jsonl), không sửa tay để dựng timeline.
+Nhãn production local cuối trỏ registry v4, file `v2-utf8.yaml`, digest `sha256:8e381a270299917b`. Đây là bản sửa của thiết kế v2 trong đề; số registry khác ví dụ 2/3 vì bảo toàn lịch sử đã có. Không sửa JSON để đổi số 4 thành 2. Local registry version và Langfuse Prompt version là hai không gian đánh số, được ánh xạ ở bảng trên.
 
-CLI make-fault sinh v3 từ production v2, digest `sha256:36f74eee7db50f9e`. [Diff](../../submission/evidence/hotfix-diff-offline.txt): chỉ max_tokens **256→40**; đã tính lại make_fault(v2,MSSV) để xác minh không sửa hotfix sau khi sinh.
+## 3. CP0–CP1 — Cấu hình và bốn trace ADK
 
-Nguyên nhân: output budget quá thấp cắt JSON trước khi hoàn tất. 20/20 item finish_reason=length; JSON valid 0%, score 0. Ví dụ T001 cắt ở summary `bình hoa t`; T002 cắt ở `ghi sai số nh` trong [report sau override](../../submission/reports/eval-v3-after-override-offline.json). Cả hai trace ID null, còn thiếu hai trace Langfuse bắt buộc.
+Đã tạo venv/cài requirements; `pip check` không báo dependency hỏng. Trước tích hợp có 9 lỗi TODO ở test starter. Sau tích hợp và kiểm thử cuối: **51 passed** ([log](../../submission/evidence/pytest-full-live-02.txt)). .env và profile browser nằm ngoài Git.
 
-Gate hỏng JSON valid **0<0.95** và score drop **0.933333>0.02**. Tool error 0, latency ratio≈0.886117, cost ratio≈0.843373 vẫn đạt. Vì JSON đã vi phạm ngưỡng tuyệt đối, **policy chỉ giữ các ngưỡng tuyệt đối hiện có cũng bắt được hotfix này**; check tương đối bổ sung căn cứ về mức sụt chất lượng.
+Tên model `gemini-3.1-flash` trong cấu hình mới bị API trả 404. Danh sách model của chính key xác nhận `gemini-3.1-flash-lite` hợp lệ; chỉ sửa GEMINI_MODEL cục bộ, giữ key. [Xác thực hai dịch vụ](../../submission/evidence/service-check-live-02.txt) và [lần CP1 live](../../submission/evidence/cp1-live-01.txt) đều thành công; không gặp 429/503 trong lần chạy này.
 
-- [PR #2](https://github.com/An041003/K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability/pull/2) mở vào main, **không merge**.
-- [Actions đỏ thật](https://github.com/An041003/K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability/actions/runs/48956011800), event workflow_dispatch, commit `b00774d3e91c54375581e963f93b208ebc13a851`: pytest PASS, eval gate FAIL. [Ảnh đỏ](../../submission/evidence/actions-v3-red.png), [ảnh PR](../../submission/evidence/pr-v3-main.png), [metadata](../../submission/evidence/actions-v3-red.json).
-- Override reason thật: `LAB SIMULATION: controlled forced promotion to observe regression, followed by immediate rollback`, ticket `INC-D26-2A202603606-01` ([log](../../submission/evidence/cp5-override-offline.txt)).
-- Rollback dùng `--to-version 2`, reason `LAB SIMULATION: truncated JSON at max_tokens=40; restore verified v2 max_tokens=256`, cùng ticket, `--no-trace`. Thời gian subprocess và ghi log đo được **0.277861 giây**, gồm khởi động Python; không phải benchmark triển khai mạng ([log](../../submission/evidence/rollback-duration-offline.txt)).
-- Rollback chỉ dời label tới bundle đã có, không build/deploy lại code; cần registry, bundle cũ đúng digest, quyền dời label, reason/ticket.
-- Đề xuất kiểm soát override: phê duyệt độc lập, reason/ticket bắt buộc, giới hạn thời gian/phạm vi, giám sát sau override và tiêu chí rollback. Chưa có kiểm soát tổ chức thật được triển khai.
-- Phòng ngừa: review max_tokens, kiểm JSON/finish_reason trước promotion, giữ gate/cảnh báo regression; không coi latency/cost giảm do output bị cắt là cải tiến.
+| Ví dụ | Trace ID thật | Bằng chứng UI |
+|---|---|---|
+| Tool hello | `a044f973647a36aa63d4263ca959b477` | [tree có say_hello](../../submission/evidence/langfuse-cp1-example1.png) |
+| Named trace | `ab0790350d77bbd2258667db725e799e` | [tags + metadata](../../submission/evidence/langfuse-cp1-example2-metadata.png), [trace attributes](../../submission/evidence/langfuse-cp1-example2-trace-attributes.png) |
+| Researcher → writer | `9c417cd45546aa3c59dcfabb848ea1de` | [hai agent](../../submission/evidence/langfuse-cp1-example3-pipeline.png), [writer input và 147 tokens](../../submission/evidence/langfuse-cp1-example3-writer-tokens.png) |
+| Feedback score | `fb2095aa316dbdfa90a13c35232c6034` | [user-feedback=1 và comment](../../submission/evidence/langfuse-cp1-example4-score.png) |
 
-## 7. Bonus
+Server xác nhận say_hello, trace_name hello-agent-request, tags google-adk/cookbook, metadata example=named-trace. Output researcher được chèn nguyên vào system_instruction của writer; generation researcher có 20 input/54 output tokens, writer có 117 input/30 output tokens. Score là NUMERIC 1, comment The answer was helpful., subject đúng trace adk-request. Log đối chiếu API chi tiết giữ local; bằng chứng công khai là bốn trace ID và ảnh UI trong bảng trên.
 
-**B1:** ba test riêng kiểm stable giữ nguyên khi ramp 5%→25%→50%; abort trả drain sắp xếp, giữ canary đang mở nhưng đưa session mới về stable; biên bucket bằng percent và tái gán sau end_session. Mutation cô lập bằng router tính lại cohort mỗi lượt làm hai test fail (2 failed, 1 passed); source thật giữ bản đúng. Hash ổn định chưa đủ vì ngưỡng phần trăm thay đổi có thể đổi cohort; phải lưu assignment cho cả session. Test có hỗ trợ AI, học viên cần giải thích được.
+Vì sao dùng run_async: runner.run() chạy agent trên worker thread; OTel context từ propagate_attributes không tự đi theo. run_async() giữ context hiện tại. Trong dữ liệu riêng, Example 1 giữ tên invocation mặc định; Example 2 có hello-agent-request và attributes trên cả 5 observations, đúng khác biệt cần quan sát.
 
-**B2:** PSI **0.6219→drift** ([log](../../submission/evidence/drift-offline.txt)). Drift so 20 ticket main theo MSSV với toàn bộ peak; eval peak dùng 20 ticket peak theo MSSV, không đồng nhất hai phạm vi.
+Ảnh là chụp browser Langfuse đã đăng nhập thủ công; không dựng UI. Dump API đã che key chỉ giữ local, không đưa vào gói công khai. Đọc score v2 trả 410 nên verifier chuyển sang Scores API v3, không sửa script ADK của lab. [Danh mục ảnh thật và SHA256](../../submission/evidence/LIVE_SCREENSHOTS.md).
 
-| Metric cùng v2 | main | peak |
+## 4. CP2 — Digest và baseline thực tế
+
+Digest v1 `sha256:417e8368e80dc27a` chỉ dùng model/params/prompt/tools có mặt trong bundle. JSON canonical sắp xếp cả key lồng nhau, UTF-8; name/description/commit_message không quyết định hành vi nên bị loại. Đổi một pinned field đổi digest, thứ tự key không đổi digest.
+
+[Baseline có trace](../../submission/reports/eval-v1-baseline-traced-01.json): n20, chấm20, coverage1.0. Priority là field yếu nhất: 0.55, sai9/20. Category1.0, escalate0.75.
+
+| Ticket | Lỗi v1 | Trace ID | Ảnh thật |
+|---|---|---|---|
+| T003, khách VIP giao trễ | gold P1, output P3 | `25ca5e5eb2606cd5cafe3dc2660a49f6` | [T003 v1](../../submission/evidence/langfuse-cp2-v1-T003.png) |
+| T007, hàng hỏng 11.500.000 đồng | gold P1, output P2 | `3bdf2b51ffb350a7a07c68ef51ab8700` | [T007 v1](../../submission/evidence/langfuse-cp2-v1-T007.png) |
+
+[Ảnh lọc version v1](../../submission/evidence/langfuse-cp2-v1-version-filter.png) có query version:v1-417e8368. UI có 30 root vì gồm baseline20 và trial limit10; không coi 30 là n của baseline20.
+
+Đã chạy guard bất biến trong **bản sao cô lập**: đổi temperature v1 0.2→0.3 rồi gọi CLI eval production. CLI từ chối digest sha256:f749318531a3be89 khác digest đã đăng ký. Khôi phục bản sao; file v1 thật chưa từng bị chỉnh. [Log CLI thực](../../submission/evidence/cp2-immutability-cli-full-live-02.txt). Version phải bất biến để rollback khôi phục đúng hành vi; muốn thay đổi phải tạo bundle/version mới.
+
+## 5. CP3 — Gate theo bằng chứng
+
+- [Trial n10 có trace](../../submission/reports/eval-v1-limit10-traced-01.json) → INCONCLUSIVE, exit2 vì n10<min_samples15; [log](../../submission/evidence/gate-inconclusive-traced-01.txt).
+- [Trial temperature1.0](../../submission/reports/eval-temperature-traced-01.json) từ scratch/v1-temp.yaml → FAIL, exit1: score0.633333, drop0.133334>0.02, trong khi JSON1/tool_error0 và p95/cost ratio1; [log](../../submission/evidence/gate-temperature-traced-01.txt).
+
+INCONCLUSIVE là chưa đủ căn cứ; FAIL là đủ căn cứ và có vi phạm. Cả hai không được coi là PASS. Kiểm cả baseline/candidate: key phải có và khác None, n≥15, coverage≥0.9, mẫu số baseline latency/cost dương. Sau đó tính đủ năm quality checks, không dừng ở lỗi đầu. So score drop với baseline bắt được giảm chất lượng dù JSON/tool vẫn trên ngưỡng tuyệt đối, như trial temperature của chính bộ ticket này.
+
+## 6. CP4 — Candidate, gate và phát hành có trace
+
+V1 thiếu luật rõ P1/P2/P3 và escalate. Thiết kế v2 có hỗ trợ Codex bổ sung: P1 cho VIP/nguy cơ truyền thông/hàng giá trị cao bị hỏng; P2 cho sự cố vận hành chưa thuộc P1; P3 cho câu hỏi thông tin chung. Escalate theo tín hiệu cần chuyển cấp. Giữ logix-mini, temperature0.2, max_tokens256, tool lookup_order(order_id), JSON. Đây là đề xuất lab dựa trên ticket/gold quan sát được, không phải policy doanh nghiệp đã được xác nhận.
+
+| Metric | V1 baseline | UTF-8 stable (registry v4) | Hotfix (registry v5) |
+|---|---:|---:|---:|
+| score | 0.766667 | 0.933333 | 0.000000 |
+| category accuracy | 1.00 | 1.00 | 0.00 |
+| priority accuracy | 0.55 | 0.90 | 0.00 |
+| escalate accuracy | 0.75 | 0.90 | 0.00 |
+| JSON valid | 1.00 | 1.00 | 0.00 |
+| tool error | 0.00 | 0.00 | 0.00 |
+| p95 mô phỏng ms | 1057.2 | 1106.4 | 980.4 |
+| cost/item mô phỏng USD | 0.000064 | 0.000083 | 0.000070 |
+
+So v1, priority tăng35 điểm %, escalate tăng15 điểm %, score tăng16.6666 điểm %. P95 +49.2ms, ratio1.0465≤1.3; cost +0.000019USD/item, ratio1.296875≤2.0. Gate phát hành **bản sửa UTF-8** so với production v2 cũ: metric đã cùng0.933333 nên score_drop0, p95/cost ratio1.0. Bản sửa làm đúng Unicode, không tự nhận có cải thiện metric ngoài kết quả thực tế.
+
+Lượt pause `rel-bf9dc228fc` có judge timeout0.3; baseline/candidate đều coverage0.7 (14/20)<0.9 nên PAUSED, production giữv2. Lượt promote `rel-19e30ba38c` chấm đủ20/20, PASS, production sangv4. Hai bộ report thật đều traced=true, mọi trace ID được đọc lại trên server. [Pause](../../submission/evidence/cp4-utf8-paused-live-02.txt), [promote](../../submission/evidence/cp4-utf8-promoted-live-02.txt).
+
+So cùng ticket: v1 T003 trace `25ca5e5eb2606cd5cafe3dc2660a49f6` → stable T003 `f6d22d4658762f623b4d14288b4a0b6c`; [ảnh trước](../../submission/evidence/langfuse-cp2-v1-T003.png), [ảnh sau](../../submission/evidence/langfuse-cp4-utf8-T003.png). T007 stable trace `519540c112670b9636bdfd4b58a9433a`; [ảnh sau](../../submission/evidence/langfuse-cp4-utf8-T007.png).
+
+[PR #3](https://github.com/An041003/K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability/pull/3) chứa đúng candidate UTF-8; [workflow thật PASS](https://github.com/An041003/K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability/actions/runs/48957127613), SHA9ce78647587cbe9d1c9ac87c7c169e820f331de8. Check_run_id150577636035 được GitHub trả về và [ảnh trang Checks thật](../../submission/evidence/pr3-actual-check-green.png). Run được khởi chạy bằng workflow_dispatch, không giả là một event pull_request tự động. GraphQL rollup từng không hiện check; direct check URL hiển thị gate succeeded. Không tạo status/check bằng tay.
+
+PR #3 đã merge vào main tại [e815f9ed421bfb5d6d6d5b9233c210a413f6ec19](https://github.com/An041003/K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability/commit/e815f9ed421bfb5d6d6d5b9233c210a413f6ec19), sau khi xác minh đúng head/check PASS. [Ảnh trạng thái merged](../../submission/evidence/pr3-merged-publication.png), [metadata GitHub](../../submission/evidence/pr-3-publication-metadata.json). PR #1 của v2 trước cũng đã merge. Local promotion v4 và Git merge là hai thao tác riêng.
+
+## 7. CP5 — Incident có trace, override và rollback
+
+Đây là mô phỏng lab, ticket `INC-D26-UTF8-02`, không phải sự cố doanh nghiệp thật. New hotfix được hàm make_fault và save_bundle gốc sinh từ stable v4, tại **v3-hotfix-utf8.yaml** để không đè v3-hotfix.yaml đã đăng ký. [Log provenance](../../submission/evidence/hotfix-utf8-generation-live-02.txt); đã tính lại make_fault(stable,MSSV), dữ liệu khớp tuyệt đối.
+
+[Diff](../../submission/evidence/cp5-utf8-diff-live-02.txt) chỉ max_tokens256→40; model/prompt/tools giữ nguyên. Nguyên nhân: budget output quá nhỏ làm chuỗi JSON bị cắt. 20/20 finish_reason=length, JSON0, score0. [Eval production sau override](../../submission/reports/eval-v5-after-override-live-02.json).
+
+| Check gate hotfix | Giá trị | Policy | Kết quả |
+|---|---:|---|---|
+| json_valid_rate | 0.000000 | >= 0.95 | hỏng |
+| tool_error_rate | 0.000000 | <= 0.05 | đạt |
+| score_drop | 0.933333 | <= 0.02 | hỏng |
+| p95_latency_ratio | 0.886117 | <= 1.3 | đạt |
+| cost_ratio | 0.843373 | <= 2.0 | đạt |
+
+Hai trace biểu hiện: T001 `2c693e62f5c7f17ca33f8ec325f4077a` ([ảnh](../../submission/evidence/langfuse-cp5-hotfix-utf8-T001.png)); T002 `75b43aba41a0a8f1866ff94f5c41c9a1` ([ảnh](../../submission/evidence/langfuse-cp5-hotfix-utf8-T002.png)). UI hiện warning JSON không hợp lệ (finish_reason=length), field_accuracy0/json_valid0 và output bị cắt; server output/digest/version khớp report.
+
+| Giờ GMT+7 | Action | Release ID | Candidate registry version | Production sau xử lý |
+|---|---|---|---:|---:|
+| 12/12 17:58:47 | paused | `rel-bf9dc228fc` | 4 | 2 |
+| 12/12 17:58:53 | promoted | `rel-19e30ba38c` | 4 | 4 |
+| 12/12 17:59:41 | blocked | `rel-a0a80872d5` | 5 | 4 |
+| 12/12 18:01:10 | override-promoted | `rel-b676518177` | 5 | 5 |
+| 12/12 18:01:16 | rolled-back | `rel-d6b5270d39` | 4 | 4 |
+
+Hotfix bị BLOCKED `rel-a0a80872d5`. Override hợp lệ có reason `LAB SIMULATION: demonstrate truncated output regression with traced hotfix and immediate rollback`, ticket INC-D26-UTF8-02; action override-promoted `rel-b676518177`. Sau đó eval --label production thấy regression thật trên Langfuse, rồi rollback --to-version4 với reason `LAB SIMULATION: restore UTF-8 stable bundle after max_tokens=40 truncation`, cùng ticket.
+
+[Audit append-only](../../release/audit_log.jsonl) giữ nguyên5 dòng cũ và thêm5 dòng mới; không sửa tay report/registry/audit. Elapsed subprocess and log capture: 2.083064 seconds. Số này gồm interpreter và mirror label Langfuse, không phải benchmark redeploy. Rollback chỉ dời label về bundle có sẵn, cần registry, bundle đúng digest, quyền thao tác, reason/ticket; không build/deploy lại code.
+
+[Ảnh nhãn production thật sau rollback](../../submission/evidence/langfuse-cp5-rollback-production-label.png) và [config stable](../../submission/evidence/langfuse-cp5-rollback-stable-config.png) hiện prompt version1 mang label production, commit message v4, max_tokens256 và digest8e381a270299917b; prompt version2 của hotfix không còn production. Ảnh này minh họa mapping Local Registry4 → Langfuse Prompt1 ở mục2, không đổi số version trên UI.
+
+Nếu policy chỉ có các ngưỡng tuyệt đối hiện tại, **vẫn bắt được lỗi này** vì JSON0<0.95. Score drop0.933333>0.02 bổ sung bằng chứng. Trial temperature ở CP3 minh họa tình huống JSON/tool vẫn đạt nhưng score drop hỏng. Không kết luận sai rằng mọi lỗi chỉ được bắt bởi ngưỡng tương đối.
+
+[PR #2](https://github.com/An041003/K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability/pull/2) giữ hồ sơ đỏ của hotfix cũ registry v3, không merge và không gán cho digest UTF-8 mới. Hotfix UTF-8 registry v5 có [PR #4 riêng](https://github.com/An041003/K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability/pull/4), head `6253beb818e3b13680233a8e3bef8646e3768114`, [workflow thật FAIL](https://github.com/An041003/K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability/actions/runs/48971346225), check_run_id `150622673377`. [Ảnh PR đỏ đúng candidate](../../submission/evidence/pr4-actual-check-red.png), [metadata run](../../submission/evidence/actions-hotfix-utf8-red.json), [log đầy đủ](../../submission/evidence/actions-hotfix-utf8-red.log). Run workflow_dispatch kiểm chứng 51 pytest PASS, baseline v4 score0.933333 so candidate digest3f9aee score0; gate FAIL vì JSON0 và score_drop0.933333. PR #4 giữ không merge. File hotfix vẫn được lưu riêng trên main như artifact sự cố theo SUBMISSION, production giữ v4; đây không phải phát hành hotfix.
+
+Đề xuất kiểm soát override: phê duyệt độc lập, reason/ticket bắt buộc, giới hạn thời gian/phạm vi, giám sát sau override, tiêu chí rollback. Đây là đề xuất chưa triển khai trong tổ chức thật. Phòng ngừa: review max_tokens, kiểm JSON/finish_reason và score drop, không coi latency/cost thấp do output bị cắt là cải tiến.
+
+## 8. B1 — Canary sticky
+
+Ba test riêng kiểm stable giữ cohort khi ramp5%→25%→50%; abort trả drain sắp xếp, giữ canary đang mở nhưng session mới vềstable; biên bucket=percent và tái gán sau end_session. Hash ổn định chỉ giữ bucket, không giữ kết quả so với ngưỡng percent mới; phải lưu assignment đến khi đóngsession.
+
+Mutation cô lập trong bộ nhớ dùng router gán lại mỗi lượt gây2 test FAIL,1 PASS đúng dự kiến; source thật không bị sửa và pytest thật vẫn51 PASS. [Log mutation](../../submission/evidence/b1-mutation-live-02.txt). Test có hỗ trợ AI; học viên cần hiểu/giải thích trước khi nộp.
+
+## 9. B2 — Drift đầu vào
+
+PSI **0.6219→drift** ([log](../../submission/evidence/b2-utf8-drift-live-02.txt)). Lệnh drift so20 ticket main theo MSSV với toàn bộ peak; report eval peak chỉ chọn20 theo MSSV, không đồng nhất hai phạm vi.
+
+| Metric cùng stable UTF-8 v4 | main | peak |
 |---|---:|---:|
 | score | 0.933333 | 0.833333 |
-| category | 1.00 | 0.75 |
-| priority | 0.90 | 0.85 |
-| escalate | 0.90 | 0.90 |
+| category accuracy | 1.00 | 0.75 |
+| priority accuracy | 0.90 | 0.85 |
+| escalate accuracy | 0.90 | 0.90 |
 | JSON valid | 1.00 | 0.95 |
-| p95 mô phỏng | 1106.4 ms | 1115.0 ms |
-| cost/item mô phỏng | 0.000083 USD | 0.000083 USD |
+| p95 mô phỏng ms | 1106.4 | 1115.0 |
+| cost/item mô phỏng USD | 0.000083 | 0.000083 |
 
-[Report peak](../../submission/reports/eval-v2-peak-offline.json) là offline. Cùng bundle vẫn đổi metric khi phân phối/mẫu khác. PSI đo đầu vào lệch, không tự chứng minh model lỗi. Đề xuất theo dõi từ 0.1, điều tra khi >0.2, đủ mẫu và lệch nhiều cửa sổ, kết hợp chất lượng để giảm báo động giả; chưa phải cấu hình đã triển khai/lựa chọn cuối của học viên.
+[Report peak có trace](../../submission/reports/eval-v4-utf8-peak-live-02.json). Cùng bundle vẫn đổi metric khi phân phối/mẫu thay đổi; PSI đo input lệch, không tự chứng minh model lỗi. Đề xuất watch từ0.1 và điều tra khi>0.2, kèm đủ mẫu/nhiều cửa sổ và metric chất lượng; cần backtest traffic thật trước khi chọn cỡ mẫu/cửa sổ production. Chưa có dữ liệu để tự nhận đã hiệu chỉnh báo động giả ngoài thực tế.
 
-## 8. Kiểm chứng và công việc còn lại
+## 10. Kiểm chứng, khó khăn thực tế và giới hạn
 
-- **14 report eval** tính lại bằng evaluator gốc: metrics và từng output/correctness/cost/latency khớp; 3 digest registry khớp file; 5 dòng audit khớp gate/evidence và production cuối v2 ([log](../../submission/evidence/artifact-verification.txt)).
-- **29/29 file bị cấm sửa giữ nguyên hash**; release.py chỉ thay hàm được phép. Không sửa data/policy/v1/CLI/test giảng viên.
-- Không commit .env/key/reference pack/ghi chú nội bộ. Ảnh GitHub chụp trang thật, không dựng DOM hoặc màu check.
-- Artifact CLI, hồ sơ hotfix và evidence hiện có đã được push lên main; v3 lưu làm hồ sơ tái lập theo SUBMISSION, PR #2 vẫn không merge và production giữ v2.
-- Còn lại: tạo Langfuse project/key; chạy CP1 và các lượt eval/release có trace bằng CLI, thu ảnh/trace ID thật; khắc phục check PR tự động thay cho chỉ workflow_dispatch; phát hành candidate UTF-8 theo version mới; học viên tự đánh giá và tự nộp LMS.
-- Giữ nguyên report/audit offline. Khi chạy có trace, tạo release/report mới; không sửa traced=false thành true hoặc tự điền trace ID vào JSON cũ.
+- [31 report eval khớp](../../submission/evidence/artifact-verification-full-live-02.txt): metrics, output/correctness/cost/latency tính lại từ evaluator gốc;5 digest registry khớp,10 audit row nhất quán;29 file cấm sửa giữ nguyên hash.
+- Đã đối chiếu330 trace eval và4 trace ADK trên server ở giai đoạn local. Dump và log API đối chiếu giữ riêng local; gói công khai dùng trace ID trong report CLI và ảnh Langfuse để coach kiểm tra, không dẫn liên kết tới file riêng tư.
+- [51 tests PASS](../../submission/evidence/pytest-full-live-02.txt), pip check OK. Không biết kết quả test ẩn và không coi đây là chứng nhận điểm của coach.
+- Khó khăn thực: py launcher không liệt kê Python nhưng interpreter3.12.10 chạy được; model sai tên404 được sửa theo API list; Scores v2 bị410 chuyển sangv3; encoding PowerShell được sửa bằng bundle mới, không chỉnh ngược version. Không bịa lỗi quota hoặc outage chưa quan sát.
+- Ảnh chụp trang Langfuse/GitHub thật bằng browser, không dựng DOM/màu check. Metadata column được ẩn bằng menu Columns thông thường khi chụp bảng để tránh hiển thị key; ảnh không bị vẽ/sửa số. Dump API redacted chỉ che key và giữ local.
+- Đã kiểm tra19 ảnh trong LIVE_SCREENSHOTS.md:17 ảnh checkpoint/check gốc, thêm ảnh check đỏ đúng hotfix UTF-8 PR4 và trạng thái merged PR3. Mỗi ảnh có dimensions và SHA256.
+- .env, key, profile browser và dump API thô không công khai. Gói nộp đi từ nhánh sạch dựa trên main; không push các commit local chứa dump API. Phạm vi công khai gồm ticket giả lập/output/trace ID trong report CLI, registry/audit, ảnh và báo cáo đã được học viên cho phép.
 
-## 9. Tự đánh giá
+[Kiểm chứng lại gói xuất bản](../../submission/evidence/publication-artifact-verification.txt):31 report eval khớp,5 digest đúng,10 audit row nhất quán,29 file được bảo vệ nguyên vẹn. Không chạy lại CP1 hoặc tạo thêm trace để xuất bản.
 
-Chưa đủ căn cứ tự nhận hoàn thành C1–C6 hoặc 100/100. Code/chức năng có kết quả, nhưng CP1, evidence Langfuse và check PR tự động còn thiếu; bản sửa encoding cần phát hành tiếp. Không biết test ẩn/điểm chính thức.
+## 11. Đối chiếu rubric và phần học viên trực tiếp xác nhận
 
-Nhận xét kỹ thuật: gate cần ưu tiên thiếu bằng chứng; version bất biến áp dụng cả khi sửa lỗi thao tác; output bị cắt có thể làm latency/cost trông tốt hơn trong khi chất lượng bằng 0. Trải nghiệm cá nhân, tự chấm theo rubric và khó khăn học viên thấy quan trọng nhất cần chính học viên đọc/xác nhận trước khi nộp.
+| Nhóm | Bằng chứng kỹ thuật hiện có | Điều kiện còn lại ngoài chạy local |
+|---|---|---|
+| C1 |4 trace đúng, ảnh UI, giải thích context với dữ liệu riêng|Học viên đọc/giải thích|
+| C2 |Digest tests, registry, baseline có trace,2 lỗi+ảnh, guard bất biến; đã công khai artifact|Học viên đọc/giải thích|
+| C3 |Gate tests,2 trial cótrace, giải thích bằng metric riêng|Học viên hiểu test/thuật toán|
+| C4 |Source UTF-8, PR3 check xanh thật và đã merge, pause/promote có trace, ảnh cùng ticket|Manual trigger được ghi rõ; chưa chứng minh tự chạy pull_request|
+| C5 |Hotfix do hàm gốc sinh; PR4 đỏ đúng UTF-8; blocked/override/rollback có trace;2 ảnh lỗi, timeline|PR2 và PR4 không merge; production cuối v4|
+| C6 |Tên repo/report đúng; đủ artifact trên main; gói công khai đã được duyệt|Học viên đọc/xác nhận phần cá nhân và nộp link LMS|
+| B1/B2 |Test sticky/mutation và PSI/peak cótrace|Học viên hiểu và giải thích|
 
-## 10. Tham khảo và AI
+Không tự chấm100/100 hay khẳng định đã nộp LMS. Phần trải nghiệm cá nhân, điều học viên thấy khó nhất và tự chấm cần chính học viên đọc/xác nhận; không bịa lịch sử cá nhân. Nhận xét kỹ thuật có thể rút ra từ evidence: thiếu bằng chứng phải dừng gate; version bất biến cả khi sửa lỗi thao tác; output bị cắt làm cost/latency trông tốt trong khi chất lượng bằng0.
 
-- RULES.md, CHECKPOINTS.md, RUBRIC.md, SUBMISSION.md và docstring source giảng viên.
-- Day26_NguyenBinhAn_Reference_Pack do học viên cung cấp: chỉ tích hợp đúng hàm TODO, không xuất bản pack.
-- [Langfuse ADK cookbook](https://langfuse.com/integrations/frameworks/google-adk), [Gemini API keys](https://aistudio.google.com/docs/api-key).
-- ChatGPT/Codex hỗ trợ đọc đề, code, đề xuất priority/escalate, test, CLI/CI, ảnh GitHub thật và báo cáo. Chưa có generation Gemini/trace Langfuse được quan sát; không dùng placeholder làm evidence.
+## 12. Tham khảo và hỗ trợ AI
+
+- RULES.md, CHECKPOINTS.md, RUBRIC.md, SUBMISSION.md, docstring/source giảng viên. Reference pack do học viên cung cấp chỉ dùng để tích hợp hàm TODO, không xuất bản pack.
+- [Langfuse ADK cookbook](https://langfuse.com/integrations/frameworks/google-adk), [Public API hiện hành](https://langfuse.com/docs/api-and-data-platform/features/public-api), [GitHub workflow events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows).
+- ChatGPT/Codex hỗ trợ đọc đề, code TODO, đề xuất thiết kế priority/escalate và sửa UTF-8, tests, CLI/CI, chạy dịch vụ, đối chiếu API, chụp ảnh và soạn báo cáo. Tất cả số liệu/trace/audit dẫn ở đây đến từ lần chạy thật; không thay dữ liệu hoặc sửa tay generated JSON.
