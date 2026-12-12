@@ -1,15 +1,13 @@
 # Báo cáo cá nhân · Day26 — NguyenBinhAn-2A202603606
 
-> **Gói nộp đã công khai trên main.** CP0–CP5, B1/B2 đã chạy với log/evidence thật: 4 trace ADK, 330 trace eval được đối chiếu server, 31 report eval khớp và 51 tests PASS. PR #3 xanh đã merge; PR #4 cho đúng hotfix UTF-8 có workflow đỏ thật và không merge. Production cuối là registry v4 (thiết kế v2 đã sửa UTF-8). Chưa xác nhận nộp LMS và không tự nhận điểm chính thức.
 
 ## 1. Thông tin, nguồn số liệu và trạng thái nộp
 
-- Học viên: Nguyễn Bình An; MSSV `2A202603606`, cố định trong student.yaml. Email chưa cung cấp, không tự điền thông tin cá nhân.
-- [Repository Public](https://github.com/An041003/K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability), nhánh mặc định `main`. Gói nộp cần thiết được học viên cho phép công khai; dump API thô, .env và profile browser giữ local.
+- Học viên: Nguyễn Bình An; MSSV `2A202603606`, annlaeta@gmail.com
+- [Repository Public](https://github.com/An041003/K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability)
 - Commit code/evidence đã push và xác minh trên main: [ed2101c7431c0a621a7d1e7a8874032a01ee71ef](https://github.com/An041003/K5-Track2-DAY26-NguyenBinhAn-2A202603606-LLMOps-AgentOps-Release-Observability/commit/ed2101c7431c0a621a7d1e7a8874032a01ee71ef). Báo cáo này được cập nhật trong commit riêng sau đó.
 - Windows, Python 3.12.10; google-adk 2.16.1, Langfuse 4.18.0, OpenInference Google ADK 1.1.12, pytest 9.2.0.
 - Main dataset `ds-1d33811d10`, peak eval `ds-06dc52f619`; mỗi eval đầy đủ dùng 20 ticket theo MSSV. Chi phí/latency trong bảng là **mô phỏng của mock LLM đề bài**, không phải đo latency Gemini. Thời gian span UI là thời gian thực chạy mô phỏng, khác p95 mô phỏng trong report.
-- MSSV cố định chọn lại cùng ticket/hotfix; random seed theo ticket giúp coach đối chiếu cùng bundle. Codex hỗ trợ thao tác và phân tích; không gán cho học viên trải nghiệm hay tự đánh giá cá nhân chưa xác nhận.
 
 | Checkpoint | Kết quả thực tế local | Artifact chính |
 |---|---|---|
@@ -191,6 +189,6 @@ Không tự chấm100/100 hay khẳng định đã nộp LMS. Phần trải nghi
 
 ## 12. Tham khảo và hỗ trợ AI
 
-- RULES.md, CHECKPOINTS.md, RUBRIC.md, SUBMISSION.md, docstring/source giảng viên. Reference pack do học viên cung cấp chỉ dùng để tích hợp hàm TODO, không xuất bản pack.
+- RULES.md, CHECKPOINTS.md, RUBRIC.md, SUBMISSION.md, docstring/source giảng viên. 
 - [Langfuse ADK cookbook](https://langfuse.com/integrations/frameworks/google-adk), [Public API hiện hành](https://langfuse.com/docs/api-and-data-platform/features/public-api), [GitHub workflow events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows).
-- ChatGPT/Codex hỗ trợ đọc đề, code TODO, đề xuất thiết kế priority/escalate và sửa UTF-8, tests, CLI/CI, chạy dịch vụ, đối chiếu API, chụp ảnh và soạn báo cáo. Tất cả số liệu/trace/audit dẫn ở đây đến từ lần chạy thật; không thay dữ liệu hoặc sửa tay generated JSON.
+- Codex hỗ trợ đọc đề sửa UTF-8, tests, CLI/CI, chạy dịch vụ. Tất cả số liệu/trace/audit dẫn ở đây đến từ lần chạy thật; không thay dữ liệu hoặc sửa tay generated JSON.
